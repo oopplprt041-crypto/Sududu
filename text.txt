@@ -1,0 +1,844 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local CoreGui = game:GetService("CoreGui")
+
+-- ฟังก์ชันแจ้งเตือน (ขึ้นและหายตามลำดับ)
+local function orderedNotify()
+-- ขึ้นอันล่างสุดก่อน
+game.StarterGui:SetCore("SendNotification", {
+Title = "ผัวลิตมายัดวานลิตแล้ว👉👌";
+Text = "";
+Duration = 3;
+})
+task.wait(0.5)
+
+-- ขึ้นอันกลาง  
+game.StarterGui:SetCore("SendNotification", {  
+	Title = "ผัวลิตมายัดวานลิตแล้ว👉👌";  
+	Text = "";  
+	Duration = 3;  
+})  
+task.wait(0.5)  
+
+-- ขึ้นอันบนสุด  
+game.StarterGui:SetCore("SendNotification", {  
+	Title = "ผัวลิตมายัดวานลิตแล้ว👉👌";  
+	Text = "";  
+	Duration = 3;  
+})  
+
+-- รอให้ครบ 3 วิ (ให้แสดงทั้งหมด)  
+task.wait(3)  
+
+-- ไล่หายลง (บน → กลาง → ล่าง)  
+-- Roblox ไม่มีคำสั่ง “ปิดแจ้งเตือน” โดยตรง  
+-- เราเลยใช้วิธีหน่วงเวลา ให้มันหมดอายุเองตามลำดับ  
+
+task.wait(0.5) -- รอให้บนสุดหายก่อน  
+task.wait(0.5) -- แล้วกลางหาย  
+task.wait(0.5) -- แล้วล่างสุดหมดพอดี
+
+end
+
+orderedNotify()
+
+-- ฟังก์ชัน Rainbow Gradient
+local function smoothRainbow(target)
+local g = Instance.new("UIGradient")
+g.Color = ColorSequence.new{
+ColorSequenceKeypoint.new(0, Color3.fromRGB(255,0,0)),
+ColorSequenceKeypoint.new(1/6, Color3.fromRGB(255,127,0)),
+ColorSequenceKeypoint.new(2/6, Color3.fromRGB(255,255,0)),
+ColorSequenceKeypoint.new(3/6, Color3.fromRGB(0,255,0)),
+ColorSequenceKeypoint.new(4/6, Color3.fromRGB(0,0,255)),
+ColorSequenceKeypoint.new(5/6, Color3.fromRGB(75,0,130)),
+ColorSequenceKeypoint.new(1, Color3.fromRGB(148,0,211))
+}
+g.Rotation = 0
+g.Parent = target
+
+task.spawn(function()  
+    while task.wait(0.02) do  
+        g.Rotation = (g.Rotation + 1) % 360  
+    end  
+end)
+
+end
+
+-- ฟังก์ชันทำให้ GUI ค่อยๆ หายไป
+local function fadeOutAndDestroy(frame)
+local tweenInfo = TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+local tween = TweenService:Create(frame, tweenInfo, {
+BackgroundTransparency = 1,
+Size = UDim2.new(0, 50, 0, 50)
+})
+tween:Play()
+tween.Completed:Wait()
+frame:Destroy()
+end
+
+-- ✅ กัน GUI ซ้ำ
+if CoreGui:FindFirstChild("BossGui") then
+local BigWarn = Instance.new("TextLabel")
+BigWarn.Size = UDim2.new(1, 0, 1, 0)
+BigWarn.BackgroundTransparency = 0
+BigWarn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+BigWarn.Text = "ไอควายมันอันเก่าก็ยังอยู่แล้วเรียกใสเลย💀🦴"
+BigWarn.Font = Enum.Font.GothamBold
+BigWarn.TextSize = 50
+BigWarn.TextColor3 = Color3.fromRGB(255, 255, 255)
+BigWarn.TextWrapped = true
+BigWarn.Parent = CoreGui
+smoothRainbow(BigWarn)
+
+task.delay(10, function()  
+    fadeOutAndDestroy(BigWarn)  
+end)  
+
+return
+
+end
+
+-- Gui หลัก
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "BossGui"
+ScreenGui.Parent = CoreGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+ScreenGui.DisplayOrder = 999999
+
+
+---
+
+-- 🔹 Loading Screen (วุ้บขึ้น-วุ้บลง+FadeOut)
+
+
+---
+
+-- 🔹 GUI หลัก (MainFrame)
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 260, 0, 320)
+MainFrame.BackgroundTransparency = 0
+MainFrame.Active = true
+MainFrame.Draggable = false
+MainFrame.Visible = false
+MainFrame.Parent = ScreenGui
+smoothRainbow(MainFrame)
+-- ✅ แสดง MainFrame เต็มตรงกลางตั้งแต่แรก
+MainFrame.Visible = true
+MainFrame.Size = UDim2.new(0, 260, 0, 320)
+MainFrame.Position = UDim2.new(0.5, -130, 0.5, -160) -- กลางจอเป๊ะ
+MainFrame.BackgroundTransparency = 0
+
+local UICorner2 = Instance.new("UICorner")
+UICorner2.CornerRadius = UDim.new(0,15)
+UICorner2.Parent = MainFrame
+
+-- Shadow
+local Shadow = Instance.new("ImageLabel")
+Shadow.Image = "rbxassetid://1316045217"
+Shadow.ImageColor3 = Color3.fromRGB(0,0,0)
+Shadow.ImageTransparency = 0.5
+Shadow.ScaleType = Enum.ScaleType.Slice
+Shadow.SliceCenter = Rect.new(10,10,118,118)
+Shadow.Size = UDim2.new(1,30,1,30)
+Shadow.Position = UDim2.new(0,-15,0,-15)
+Shadow.BackgroundTransparency = 1
+Shadow.ZIndex = 0
+Shadow.Parent = MainFrame
+
+local TitleBar = Instance.new("TextLabel")
+TitleBar.Size = UDim2.new(1,0,0,30)
+TitleBar.BackgroundTransparency = 0.3
+TitleBar.BackgroundColor3 = Color3.fromRGB(0,0,0)
+TitleBar.Text = "เมนูวานลิต"
+TitleBar.Font = Enum.Font.GothamBold
+TitleBar.TextSize = 18
+TitleBar.TextColor3 = Color3.fromRGB(255,255,255)
+TitleBar.Parent = MainFrame
+TitleBar.ZIndex = MainFrame.ZIndex + 1
+smoothRainbow(TitleBar)
+
+local ButtonContainer = Instance.new("ScrollingFrame")
+ButtonContainer.Size = UDim2.new(1, -10, 1, -40)
+ButtonContainer.Position = UDim2.new(0, 5, 0, 35)
+ButtonContainer.BackgroundTransparency = 1
+ButtonContainer.ScrollBarThickness = 6
+ButtonContainer.ScrollBarImageColor3 = Color3.fromRGB(255,255,255)
+ButtonContainer.ScrollBarImageTransparency = 0.3
+ButtonContainer.Parent = MainFrame
+ButtonContainer.ZIndex = MainFrame.ZIndex + 1
+ButtonContainer.AutomaticCanvasSize = Enum.AutomaticSize.Y
+ButtonContainer.CanvasSize = UDim2.new(0, 0, 0, 0)
+
+local UIListLayout = Instance.new("UIListLayout")
+UIListLayout.Parent = ButtonContainer
+UIListLayout.Padding = UDim.new(0, 5)
+UIListLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+UIListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+ButtonContainer.CanvasSize = UDim2.new(0, 0, 0, UIListLayout.AbsoluteContentSize.Y + 10)
+end)
+
+-- เอฟเฟกต์ปุ่ม
+local function animateClick(btn)
+btn.MouseButton1Click:Connect(function()
+local grow = TweenService:Create(btn, TweenInfo.new(0.1, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+Size = btn.Size + UDim2.new(0,5,0,5)
+})
+local shrink = TweenService:Create(btn, TweenInfo.new(0.1, Enum.EasingStyle.Back, Enum.EasingDirection.In), {
+Size = btn.Size
+})
+grow:Play()
+grow.Completed:Wait()
+shrink:Play()
+end)
+end
+
+-- ฟังก์ชันสร้างปุ่ม
+local function createButton(name, callback, index)
+local btn = Instance.new("TextButton")
+btn.Size = UDim2.new(0.9, 0, 0, 40)
+btn.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+btn.BackgroundTransparency = 1
+btn.TextTransparency = 1
+btn.Text = name
+btn.Font = Enum.Font.GothamBold
+btn.TextSize = 16
+btn.TextColor3 = Color3.fromRGB(255,255,255)
+btn.Parent = ButtonContainer
+
+-- Hover effect  
+btn.MouseEnter:Connect(function()  
+    TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(40,40,40)}):Play()  
+end)  
+btn.MouseLeave:Connect(function()  
+    TweenService:Create(btn, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(20,20,20)}):Play()  
+end)  
+
+local stroke = Instance.new("UIStroke")  
+stroke.ZIndex = btn.ZIndex + 1  
+stroke.Thickness = 2  
+stroke.Parent = btn  
+smoothRainbow(stroke)  
+
+smoothRainbow(btn)  
+animateClick(btn)  
+
+task.spawn(function()  
+    task.wait(0.2 * index)  
+    TweenService:Create(btn, TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {  
+        BackgroundTransparency = 0.2,  
+        TextTransparency = 0  
+    }):Play()  
+end)  
+
+btn.MouseButton1Click:Connect(callback)  
+btn.ZIndex = MainFrame.ZIndex + 2  
+return btn
+
+end
+
+-- รายชื่อปุ่ม (เรียงใหม่)
+--// ===== ESP Script with Box + Item ESP + Toggle GUI =====
+
+-- 🌈 ฟังก์ชันระบบ Toggle GUI (สำคัญมาก)
+local function makeToggleSystem(guiName, createFunc)
+return function()
+local CoreGui = game:GetService("CoreGui")
+local existing = CoreGui:FindFirstChild(guiName)
+if existing then
+existing.Enabled = not existing.Enabled
+else
+local g = createFunc()
+g.Enabled = true
+end
+end
+end
+
+-- 🌈 ฟังก์ชันสร้าง ESP GUI จริง
+local function createESPGUI()
+local CoreGui = game:GetService("CoreGui")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+local g = Instance.new("ScreenGui", CoreGui)  
+g.Name = "ESP_Toggle"  
+g.Enabled = true  
+
+local ESP_ENABLED = false  
+local ESP_OBJECTS = {}  
+local ESP_CONNS = {}  
+
+-- ลบ ESP ทั้งหมด  
+local function ClearESP()  
+    for _, obj in pairs(ESP_OBJECTS) do  
+        if obj and obj.Parent then obj:Destroy() end  
+    end  
+    ESP_OBJECTS = {}  
+    for _, c in pairs(ESP_CONNS) do  
+        if c.Connected then c:Disconnect() end  
+    end  
+    ESP_CONNS = {}  
+end  
+
+-- กล่องรอบ Part  
+local function CreateBox(targetPart, color)  
+    local box = Instance.new("BoxHandleAdornment")  
+    box.Adornee = targetPart  
+    box.Size = targetPart.Size  
+    box.Color3 = color or Color3.fromRGB(0,255,0)  
+    box.AlwaysOnTop = true  
+    box.ZIndex = 5  
+    box.Transparency = 0.6  
+    box.Parent = game.CoreGui  
+    return box  
+end  
+
+-- สร้าง ESP ให้ Player  
+local function CreateESP(player)  
+    if player == LocalPlayer then return end  
+
+    local function SetupChar(char)  
+        if not ESP_ENABLED then return end  
+        local head = char:WaitForChild("Head", 5)  
+        if not head then return end  
+
+        local Billboard = Instance.new("BillboardGui")  
+        Billboard.Name = "ESP_"..player.Name  
+        Billboard.Size = UDim2.new(0,250,0,20)  
+        Billboard.StudsOffset = Vector3.new(0,3,0)  
+        Billboard.AlwaysOnTop = true  
+
+        local Label = Instance.new("TextLabel", Billboard)  
+        Label.Size = UDim2.new(1,0,1,0)  
+        Label.BackgroundTransparency = 1  
+        Label.TextColor3 = Color3.fromRGB(255,0,0)  
+        Label.TextStrokeTransparency = 0.5  
+        Label.Font = Enum.Font.GothamBold  
+        Label.TextScaled = true  
+
+        Billboard.Parent = head  
+        ESP_OBJECTS[player.Name] = Billboard  
+
+        for _, part in pairs(char:GetChildren()) do  
+            if part:IsA("BasePart") then  
+                ESP_OBJECTS[player.Name.."_"..part.Name] = CreateBox(part, Color3.fromRGB(0,255,0))  
+            end  
+        end  
+
+        local conn = RunService.RenderStepped:Connect(function()  
+            if ESP_ENABLED and player.Character and player.Character:FindFirstChild("Humanoid") and LocalPlayer.Character then  
+                local humanoid = player.Character:FindFirstChild("Humanoid")  
+                local root = player.Character:FindFirstChild("HumanoidRootPart")  
+                local localRoot = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")  
+                if humanoid and root and localRoot then  
+                    local dist = (localRoot.Position - root.Position).Magnitude  
+                    Label.Text = string.format("%s | @%s | HP:%d/%d | %d studs",  
+                        player.DisplayName,  
+                        player.Name,  
+                        math.floor(humanoid.Health),  
+                        math.floor(humanoid.MaxHealth),  
+                        math.floor(dist)  
+                    )  
+                end  
+            else  
+                Label.Text = ""  
+            end  
+
+            -- Item ESP  
+            local tool = player.Character:FindFirstChildOfClass("Tool")  
+            if tool and tool:FindFirstChild("Handle") then  
+                if not ESP_OBJECTS[player.Name.."_Item"] then  
+                    ESP_OBJECTS[player.Name.."_Item"] = CreateBox(tool.Handle, Color3.fromRGB(255,255,0))  
+                end  
+            elseif ESP_OBJECTS[player.Name.."_Item"] then  
+                ESP_OBJECTS[player.Name.."_Item"]:Destroy()  
+                ESP_OBJECTS[player.Name.."_Item"] = nil  
+            end  
+        end)  
+        table.insert(ESP_CONNS, conn)  
+    end  
+
+    if player.Character then  
+        SetupChar(player.Character)  
+    end  
+    player.CharacterAdded:Connect(SetupChar)  
+end  
+
+-- เปิด ESP  
+local function EnableESP()  
+    ClearESP()  
+    for _, p in ipairs(Players:GetPlayers()) do  
+        if p ~= LocalPlayer then  
+            CreateESP(p)  
+        end  
+    end  
+end  
+
+Players.PlayerAdded:Connect(function(p)  
+    if ESP_ENABLED then CreateESP(p) end  
+end)  
+Players.PlayerRemoving:Connect(function(p)  
+    if ESP_OBJECTS[p.Name] then  
+        ESP_OBJECTS[p.Name]:Destroy()  
+        ESP_OBJECTS[p.Name] = nil  
+    end  
+    if ESP_OBJECTS[p.Name.."_Item"] then  
+        ESP_OBJECTS[p.Name.."_Item"]:Destroy()  
+        ESP_OBJECTS[p.Name.."_Item"] = nil  
+    end  
+    for k, obj in pairs(ESP_OBJECTS) do  
+        if string.find(k, p.Name.."_") and obj then  
+            obj:Destroy()  
+            ESP_OBJECTS[k] = nil  
+        end  
+    end  
+end)  
+
+-- ปุ่มเปิดปิด ESP  
+local Button = Instance.new("TextButton", g)  
+Button.Size = UDim2.new(0,100,0,30)  
+Button.Position = UDim2.new(0.05,0,0.1,0)  
+Button.Text = "วานลิต: ปิดอยู่"  
+Button.BackgroundColor3 = Color3.fromRGB(30,30,30)  
+Button.TextColor3 = Color3.fromRGB(255,255,255)  
+Button.Font = Enum.Font.GothamBold  
+Button.TextScaled = true  
+Button.BorderSizePixel = 0  
+Button.BackgroundTransparency = 0.4  
+
+Button.MouseEnter:Connect(function()  
+    Button.BackgroundTransparency = 0.1  
+end)  
+Button.MouseLeave:Connect(function()  
+    Button.BackgroundTransparency = 0.4  
+end)  
+
+Button.MouseButton1Click:Connect(function()  
+    ESP_ENABLED = not ESP_ENABLED  
+    if ESP_ENABLED then  
+        Button.Text = "วานลิต : เปิดอยู่"  
+        EnableESP()  
+    else  
+        Button.Text = "วานลิต : ปิดอยู่"  
+        ClearESP()  
+    end  
+end)  
+
+return g
+
+end
+
+-- 🌈 ผูกปุ่มในแผงหลัก
+local toggleESP = makeToggleSystem("ESP_Toggle", createESPGUI)
+createButton("🌀 เปิด/ปิด ESP GUI", toggleESP)
+
+--// ===== Noclip GUI (พร้อมเสียบในแผงหลัก) =====
+
+local function createNoclipGUI()
+	local player = game.Players.LocalPlayer
+	local CoreGui = game:GetService("CoreGui")
+
+	-- GUI หลัก
+	local ScreenGui = Instance.new("ScreenGui")
+	ScreenGui.Name = "Boss_Noclip_GUI"
+	ScreenGui.ResetOnSpawn = false
+	ScreenGui.Parent = CoreGui
+	ScreenGui.Enabled = true
+
+	-- ปุ่ม Toggle
+	local ToggleBtn = Instance.new("TextButton")
+	ToggleBtn.Size = UDim2.new(0, 130, 0, 40)
+	ToggleBtn.Position = UDim2.new(0.05, 0, 0.15, 0)
+	ToggleBtn.Text = "Noclip: ปิดอยู่"
+	ToggleBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+	ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	ToggleBtn.Font = Enum.Font.GothamBold
+	ToggleBtn.TextSize = 16
+	ToggleBtn.BorderSizePixel = 0
+	ToggleBtn.Active = true
+	ToggleBtn.Draggable = true
+	ToggleBtn.Parent = ScreenGui
+
+	-- ตัวแปรหลัก
+	local noclipEnabled = false
+	local char = player.Character or player.CharacterAdded:Wait()
+
+	-- ฟังก์ชันเปิด noclip
+	local function enableNoclip(character)
+		task.spawn(function()
+			while noclipEnabled and character and character.Parent do
+				for _, part in ipairs(character:GetDescendants()) do
+					if part:IsA("BasePart") then
+						part.CanCollide = false
+					end
+				end
+				task.wait()
+			end
+		end)
+	end
+
+	-- ฟังก์ชันปิด noclip
+	local function disableNoclip(character)
+		if not character then return end
+		for _, part in ipairs(character:GetDescendants()) do
+			if part:IsA("BasePart") then
+				part.CanCollide = true
+			end
+		end
+	end
+
+	-- ปุ่มเปิด/ปิด noclip
+	ToggleBtn.MouseButton1Click:Connect(function()
+		noclipEnabled = not noclipEnabled
+		if noclipEnabled then
+			ToggleBtn.Text = "Noclip: เปิดอยู่"
+			ToggleBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+			enableNoclip(char)
+		else
+			ToggleBtn.Text = "Noclip: ปิดอยู่"
+			ToggleBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 0)
+			disableNoclip(char)
+		end
+	end)
+
+	-- เวลา Respawn
+	player.CharacterAdded:Connect(function(newChar)
+		char = newChar
+		newChar:WaitForChild("Humanoid")
+		task.wait(0.5)
+		if noclipEnabled then
+			enableNoclip(newChar)
+		end
+	end)
+
+	return ScreenGui
+end
+
+-- 🌈 ผูกปุ่มไว้ในแผงหลักของมึง
+local toggleNoclip = makeToggleSystem("Boss_Noclip_GUI", createNoclipGUI)
+createButton("🌀 เปิด/ปิด Noclip GUI", toggleNoclip)
+
+--// ===== FOLLOW GUI (พร้อมเสียบในแผงหลัก) =====
+
+local function createFollowGUI()
+    local Players = game:GetService("Players")
+    local localPlayer = Players.LocalPlayer
+    local RunService = game:GetService("RunService")
+
+    -- GUI หลัก
+    local screenGui = Instance.new("ScreenGui")
+    screenGui.Name = "Boss_Follow_GUI"
+    screenGui.ResetOnSpawn = false
+    screenGui.Parent = game:GetService("CoreGui")
+
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0, 320, 0, 200)
+    frame.Position = UDim2.new(0.5, -160, 0.5, -100)
+    frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    frame.BackgroundTransparency = 0.1
+    frame.BorderSizePixel = 0
+    frame.Active = true
+    frame.Draggable = true
+    frame.Parent = screenGui
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 12)
+    corner.Parent = frame
+
+    -- ปุ่มกาลบ (หัวแผง)
+    local toggleBtn = Instance.new("TextButton")
+    toggleBtn.Size = UDim2.new(0, 30, 0, 30)
+    toggleBtn.Position = UDim2.new(1, -35, 0, 5)
+    toggleBtn.Text = "-"
+    toggleBtn.BackgroundColor3 = Color3.fromRGB(80, 80, 80)
+    toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    toggleBtn.Font = Enum.Font.GothamBold
+    toggleBtn.TextSize = 20
+    toggleBtn.Parent = frame
+
+    -- Container สำหรับปุ่มต่างๆ
+    local contentFrame = Instance.new("Frame")
+    contentFrame.Size = UDim2.new(1, -20, 1, -50)
+    contentFrame.Position = UDim2.new(0, 10, 0, 40)
+    contentFrame.BackgroundTransparency = 1
+    contentFrame.Parent = frame
+
+    local padding = Instance.new("UIPadding")
+    padding.PaddingLeft = UDim.new(0, 5)
+    padding.PaddingRight = UDim.new(0, 5)
+    padding.PaddingTop = UDim.new(0, 5)
+    padding.PaddingBottom = UDim.new(0, 5)
+    padding.Parent = contentFrame
+
+    local listLayout = Instance.new("UIListLayout")
+    listLayout.Padding = UDim.new(0, 8)
+    listLayout.FillDirection = Enum.FillDirection.Vertical
+    listLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+    listLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+    listLayout.Parent = contentFrame
+
+    --------------------------------------------------------
+    -- ปุ่ม Dropdown เลือกผู้เล่น
+    local dropdownBtn = Instance.new("TextButton")
+    dropdownBtn.Size = UDim2.new(0.95, 0, 0, 35)
+    dropdownBtn.Text = "เลือกผัวลิต"
+    dropdownBtn.BackgroundColor3 = Color3.fromRGB(55, 55, 55)
+    dropdownBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    dropdownBtn.Font = Enum.Font.GothamBold
+    dropdownBtn.TextSize = 16
+    dropdownBtn.Parent = contentFrame
+
+    local playerListFrame = Instance.new("ScrollingFrame")
+    playerListFrame.Size = UDim2.new(0.95, 0, 0, 120)
+    playerListFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    playerListFrame.Visible = false
+    playerListFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+    playerListFrame.ScrollBarThickness = 6
+    playerListFrame.Parent = contentFrame
+
+    local uiList = Instance.new("UIListLayout")
+    uiList.Parent = playerListFrame
+    uiList.SortOrder = Enum.SortOrder.LayoutOrder
+
+    -- ปุ่มเรียกปุ่มลัด
+    local quickPanelBtn = Instance.new("TextButton")
+    quickPanelBtn.Size = UDim2.new(0.95, 0, 0, 35)
+    quickPanelBtn.Text = "เปิดทางลัดของวานลิต"
+    quickPanelBtn.BackgroundColor3 = Color3.fromRGB(70, 70, 120)
+    quickPanelBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    quickPanelBtn.Font = Enum.Font.GothamBold
+    quickPanelBtn.TextSize = 16
+    quickPanelBtn.Parent = contentFrame
+    --------------------------------------------------------
+
+    -- ================= Logic หลัก =================
+    local following = false
+    local followTarget = nil
+    local heartbeatConn
+    local selectedPlayer = nil
+    local isCollapsed = false
+
+    local function startFollow(player)
+        followTarget = player
+        following = true
+        if heartbeatConn then heartbeatConn:Disconnect() end
+        heartbeatConn = RunService.Heartbeat:Connect(function()
+            if following and followTarget and followTarget.Character and followTarget.Character:FindFirstChild("HumanoidRootPart") then
+                local targetHRP = followTarget.Character.HumanoidRootPart
+                local myChar = localPlayer.Character or localPlayer.CharacterAdded:Wait()
+                local myHRP = myChar:FindFirstChild("HumanoidRootPart")
+                if myHRP then
+                    myHRP.CFrame = targetHRP.CFrame * CFrame.new(0, 0, 2)
+                end
+            end
+        end)
+    end
+
+    local function stopFollow()
+        following = false
+        followTarget = nil
+        if heartbeatConn then heartbeatConn:Disconnect() end
+    end
+
+    local function updatePlayerList()
+        for _, child in pairs(playerListFrame:GetChildren()) do
+            if child:IsA("TextButton") then child:Destroy() end
+        end
+        for _, player in ipairs(Players:GetPlayers()) do
+            if player ~= localPlayer then
+                local btn = Instance.new("TextButton")
+                btn.Size = UDim2.new(1, 0, 0, 30)
+                btn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+                btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+                btn.TextWrapped = true
+                btn.Text = player.DisplayName .. " (@" .. player.Name .. ")"
+                btn.Parent = playerListFrame
+                btn.MouseButton1Click:Connect(function()
+                    selectedPlayer = player
+                    dropdownBtn.Text = "เลือกไอควายนี้ " .. player.DisplayName
+                    playerListFrame.Visible = false
+                end)
+            end
+        end
+        playerListFrame.CanvasSize = UDim2.new(0, 0, 0, #Players:GetPlayers() * 32)
+    end
+
+    dropdownBtn.MouseButton1Click:Connect(function()
+        playerListFrame.Visible = not playerListFrame.Visible
+        if playerListFrame.Visible then updatePlayerList() end
+    end)
+
+    toggleBtn.MouseButton1Click:Connect(function()
+        isCollapsed = not isCollapsed
+        if isCollapsed then
+            contentFrame.Visible = false
+            frame.Size = UDim2.new(0, 320, 0, 40)
+            toggleBtn.Text = "👉"
+        else
+            contentFrame.Visible = true
+            frame.Size = UDim2.new(0, 320, 0, 200)
+            toggleBtn.Text = "👌"
+        end
+    end)
+
+    Players.PlayerAdded:Connect(updatePlayerList)
+    Players.PlayerRemoving:Connect(updatePlayerList)
+    updatePlayerList()
+
+    --------------------------------------------------------
+    -- กล่องเล็กฝั่งขวาจอ
+    local quickFrame = Instance.new("Frame")
+    quickFrame.Size = UDim2.new(0, 90, 0, 60)
+    quickFrame.Position = UDim2.new(1, -100, 0.5, -30)
+    quickFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    quickFrame.Visible = false
+    quickFrame.Parent = screenGui
+
+    local quickCorner = Instance.new("UICorner")
+    quickCorner.CornerRadius = UDim.new(0, 8)
+    quickCorner.Parent = quickFrame
+
+    local qFollow = Instance.new("TextButton")
+    qFollow.Size = UDim2.new(1, -8, 0, 22)
+    qFollow.Position = UDim2.new(0, 4, 0, 4)
+    qFollow.Text = "ติดวานมัน🖕"
+    qFollow.BackgroundColor3 = Color3.fromRGB(0, 140, 0)
+    qFollow.TextColor3 = Color3.fromRGB(255,255,255)
+    qFollow.Font = Enum.Font.GothamBold
+    qFollow.TextSize = 12
+    qFollow.Parent = quickFrame
+
+    local qCancel = Instance.new("TextButton")
+    qCancel.Size = UDim2.new(1, -8, 0, 22)
+    qCancel.Position = UDim2.new(0, 4, 0, 32)
+    qCancel.Text = "ยกเลิกติดวานมัน🖕"
+    qCancel.BackgroundColor3 = Color3.fromRGB(160,0,0)
+    qCancel.TextColor3 = Color3.fromRGB(255,255,255)
+    qCancel.Font = Enum.Font.GothamBold
+    qCancel.TextSize = 12
+    qCancel.Parent = quickFrame
+
+    quickPanelBtn.MouseButton1Click:Connect(function()
+        quickFrame.Visible = not quickFrame.Visible
+    end)
+
+    qFollow.MouseButton1Click:Connect(function()
+        if selectedPlayer then startFollow(selectedPlayer) end
+    end)
+
+    qCancel.MouseButton1Click:Connect(function()
+        stopFollow()
+    end)
+
+    return screenGui
+end
+
+-- 🌈 ผูกปุ่มในแผงหลัก
+local toggleFollow = makeToggleSystem("Boss_Follow_GUI", createFollowGUI)
+createButton("🌀 เปิด/ปิด Follow GUI", toggleFollow)
+
+-- 🔹 Animation Show/Hide MainFrame (ไม่มี Blur)
+
+local isAnimating = false
+
+local function showWithAnimation(frame)
+isAnimating = true
+frame.Visible = true
+local tween = TweenService:Create(frame, TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+BackgroundTransparency = 0,
+Size = UDim2.new(0, 260, 0, 320)
+})
+tween:Play()
+tween.Completed:Wait()
+isAnimating = false
+end
+
+local function hideWithAnimation(frame)
+isAnimating = true
+local tween = TweenService:Create(frame, TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+BackgroundTransparency = 1,
+Size = UDim2.new(0, 50, 0, 60)
+})
+tween:Play()
+tween.Completed:Wait()
+frame.Visible = false
+isAnimating = false
+end
+
+local function toggleGui(frame, state)
+if isAnimating then return end
+if state then
+showWithAnimation(frame)
+else
+hideWithAnimation(frame)
+end
+end
+
+
+---
+
+-- 🔹 Smooth Drag
+
+local dragging, dragInput, dragStart, startPos
+
+local function update(input)
+local delta = input.Position - dragStart
+MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+
+MainFrame.InputBegan:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+dragging = true
+dragStart = input.Position
+startPos = MainFrame.Position
+input.Changed:Connect(function()
+if input.UserInputState == Enum.UserInputState.End then
+dragging = false
+end
+end)
+end
+end)
+
+MainFrame.InputChanged:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+dragInput = input
+end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+if input == dragInput and dragging then
+update(input)
+end
+end)
+
+
+---
+
+-- 🔹 Toggle Button
+
+local ToggleButton = Instance.new("TextButton")
+ToggleButton.Size = UDim2.new(0, 120, 0, 40)
+ToggleButton.Position = UDim2.new(0.05, 0, 0.5, -20)
+ToggleButton.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+ToggleButton.BackgroundTransparency = 0.3
+ToggleButton.Text = " เปิดควย"
+ToggleButton.Font = Enum.Font.GothamBold
+ToggleButton.TextSize = 14
+ToggleButton.TextColor3 = Color3.fromRGB(255,255,255)
+ToggleButton.Parent = ScreenGui
+ToggleButton.Active = true
+ToggleButton.Draggable = true
+smoothRainbow(ToggleButton)
+
+local isOpen = true
+ToggleButton.MouseButton1Click:Connect(function()
+if isAnimating then return end
+isOpen = not isOpen
+toggleGui(MainFrame, isOpen)
+ToggleButton.Text = isOpen and " ปิดควย" or " เปิดควย"
+end)
