@@ -841,4 +841,5 @@ if isAnimating then return end
 isOpen = not isOpen
 toggleGui(MainFrame, isOpen)
 ToggleButton.Text = isOpen and " ปิดควย" or " เปิดควย"
+
 end)
